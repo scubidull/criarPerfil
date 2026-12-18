@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<script>(function(){var t;try{t=localStorage.getItem('tema')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#07080B':'#FFFFFF'})()</script>
+<title>criar perfil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;600&family=Caveat:wght@600&family=Pacifico&family=Press+Start+2P&family=Lora:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--surface:#F4F6FA;--surface2:#E9EEF7;--line:#D8DEEA;--text:#0B1220;--muted:#566175;--brand:#0047AB;--brand-hi:#003A8C;--link:#0047AB;--err:#B42318}
+:root[data-theme=dark]{color-scheme:dark;--bg:#07080B;--surface:#0E1016;--surface2:#171B24;--line:#232836;--text:#E9ECF3;--muted:#8D95A8;--brand:#0047AB;--brand-hi:#2F6BFF;--link:#6C9BFF;--err:#FF8A80}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;min-height:100dvh;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.35rem}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{width:22px;height:22px;flex:none}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.5rem 1.1rem;border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-hi);border-color:var(--brand-hi)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.6;cursor:wait}
+.icon-btn{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:transparent;border-radius:10px;cursor:pointer;color:var(--text)}
+.icon-btn:hover{background:var(--surface2)}
+
+/* cabeçalho e abas */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.6rem 1rem;padding-top:calc(.6rem + env(safe-area-inset-top));padding-left:max(1rem,env(safe-area-inset-left));padding-right:max(1rem,env(safe-area-inset-right));background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:700;font-size:1.1rem;letter-spacing:-.01em;margin-right:1rem}
+.logo i{width:12px;height:12px;border-radius:3px;background:var(--brand);display:block}
+.tabs{display:flex;gap:.25rem}
+.tab{display:flex;align-items:center;gap:.45rem;min-height:40px;padding:.3rem .85rem;border:0;background:none;border-radius:8px;color:var(--muted);font-weight:500;cursor:pointer}
+.tab svg{width:20px;height:20px}
+.tab:hover{background:var(--surface)}
+.tab[aria-current=page]{color:var(--link);background:var(--surface2)}
+.actions{margin-left:auto;display:flex;gap:.4rem}
+main{max-width:920px;margin:0 auto;padding:1.2rem 1rem 3rem}
+@media(max-width:720px){
+  .logo{margin-right:auto}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;gap:0;background:var(--bg);border-top:1px solid var(--line);padding:.3rem .4rem calc(.3rem + env(safe-area-inset-bottom))}
+  .tab{flex:1;flex-direction:column;gap:.1rem;font-size:.72rem;min-height:52px;border-radius:10px}
+  .tab svg{width:24px;height:24px}
+  main{padding-bottom:6rem}
+}
+
+/* formulários */
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.2rem}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:.6rem .75rem;background:var(--bg);font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--link);box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 25%,transparent)}
+input[type=color]{padding:.2rem;height:2.7rem}
+input[type=range]{padding:0;accent-color:var(--brand)}
+input[type=file]{padding:.45rem;font-size:.9rem}
+label{display:block;font-weight:500;font-size:.9rem;color:var(--muted);margin:.9rem 0 .3rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.msg-err{color:var(--err);font-weight:500;min-height:1.3em;margin:.5rem 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1.2rem;align-items:start}
+.grid2 .sticky{position:sticky;top:5rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem;margin-top:1rem}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}.grid2 .sticky{position:static}}
+.emojis{display:flex;flex-wrap:wrap;gap:.35rem}
+.emojis button{font-size:1.35rem;min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer}
+.emojis button[aria-pressed=true]{border-color:var(--link);background:var(--surface2)}
+.pc{display:flex;gap:.7rem;align-items:center;text-align:left;width:100%;min-height:64px;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:.7rem}
+.pc:hover{border-color:var(--link)}
+.pc img,.pc .ph{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.pc .ph{display:flex;align-items:center;justify-content:center;background:var(--brand);color:#fff;font-weight:600}
+
+/* perfil (visual definido por quem criou) */
+.profile{--pbg:#EEF2F8;--pcard:#fff;--ptext:#0B1220;--paccent:#0047AB;--pradius:14px;--pbh:200px;--pff:'IBM Plex Sans';
+  background-color:var(--pbg);background-position:center;background-size:cover;color:var(--ptext);font-family:var(--pff),sans-serif;
+  border:1px solid var(--line);border-radius:var(--pradius);overflow:hidden;padding-bottom:1.2rem}
+.profile .banner{height:var(--pbh);background:var(--paccent)}
+.banner img,.banner video{width:100%;height:100%;object-fit:cover;display:block}
+.profile .head{padding:0 1.2rem;margin-top:-56px;position:relative}
+.avatar{width:112px;height:112px;border:4px solid var(--pcard);border-radius:50%;background:var(--pcard);object-fit:cover;display:block}
+.avatar.ph{display:flex;align-items:center;justify-content:center;font-size:3rem;font-weight:700;background:var(--paccent);color:#fff}
+.profile.sq .avatar{border-radius:var(--pradius)}
+.profile h1{font-size:1.8rem;margin-top:.6rem;line-height:1.15;font-family:inherit}
+.pcard{background:var(--pcard);border:1px solid color-mix(in srgb,var(--ptext) 14%,transparent);border-radius:var(--pradius);margin:1rem 1.2rem 0;padding:1rem}
+.status{display:inline-flex;gap:.45rem;align-items:center;background:color-mix(in srgb,var(--paccent) 14%,var(--pcard));border:1px solid color-mix(in srgb,var(--paccent) 40%,transparent);border-radius:999px;padding:.2rem .85rem .2rem .55rem;font-weight:600;margin:0 0 .5rem}
+.status .e{font-size:1.4rem;line-height:1}
+.bio{white-space:pre-wrap;margin:.6rem 0 0;line-height:1.55;overflow-wrap:anywhere}
+.stats{display:flex;gap:1.4rem;margin-top:.9rem}
+.stat{background:none;border:0;padding:0;font:inherit;color:inherit}
+button.stat{cursor:pointer;text-decoration:underline;min-height:32px}
+.codebox{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin-top:1rem;padding:.6rem .8rem;border:1px dashed color-mix(in srgb,var(--ptext) 35%,transparent);border-radius:10px}
+.codebox code{font-size:1.25rem;font-weight:700;letter-spacing:.15em}
+.profile .btn{--brand:var(--paccent);--brand-hi:var(--paccent)}
+.profile .btn.primary{color:#fff}
+.profile .btn.primary:hover{filter:brightness(1.12)}
+.profile .btn:not(.primary){background:color-mix(in srgb,var(--pcard) 85%,transparent);color:var(--ptext);border-color:color-mix(in srgb,var(--ptext) 22%,transparent)}
+
+/* chat */
+.chat{display:grid;grid-template-columns:240px minmax(0,1fr);gap:1rem;min-height:60vh}
+.clist{display:flex;flex-direction:column;gap:.4rem}
+.citem{text-align:left;cursor:pointer;border:1px solid var(--line);background:transparent;border-radius:10px;padding:.6rem .8rem;min-height:44px}
+.citem:hover{background:var(--surface2)}
+.citem.on{background:var(--surface2);border-color:var(--link)}
+.dot{color:var(--link);font-size:1.6rem;line-height:0;margin-left:.3rem}
+.thread{height:52vh;height:52dvh;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem;padding:.5rem 0}
+.bubble{max-width:80%;padding:.5rem .85rem;border-radius:14px 14px 14px 4px;background:var(--surface2);overflow-wrap:anywhere}
+.bubble.me{align-self:flex-end;background:var(--brand);color:#fff;border-radius:14px 14px 4px 14px}
+@media(max-width:700px){
+  .chat{grid-template-columns:1fr;gap:.6rem}
+  .clist{flex-direction:row;overflow-x:auto;padding-bottom:.3rem}
+  .citem{flex:none}
+  .thread{height:46vh;height:46dvh}
+}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:1.2rem;width:min(420px,92vw);max-height:85dvh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="logo"><i></i>criar perfil</span>
+  <nav class="tabs" id="tabs" aria-label="Principal"></nav>
+  <div class="actions" id="acts"></div>
+</header>
+<main id="main"></main>
+
+<script>
+// URL e chave do Supabase ficam no arquivo config.js
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c => { if (c === false || c == null) return; e.append(c.nodeType ? c : document.createTextNode(c)); });
+  return e;
+};
+
+let me = null;
+let tab = 'perfil';
+const chatState = { cur: null, add: null, refresh: null, unread: new Set() };
+const main = $('#main');
+const show = node => { chatState.cur = null; main.replaceChildren(node); };
+
+/* ---------- tema ---------- */
+const FONTS = ['IBM Plex Sans', 'Bricolage Grotesque', 'Figtree', 'Lora', 'Caveat', 'Pacifico', 'Press Start 2P'];
+const DEF = { bg: '#EEF2F8', card: '#FFFFFF', text: '#0B1220', accent: '#0047AB', font: 'IBM Plex Sans', radius: 14, bannerH: 200, avatar: 'round', bgImage: '' };
+const isHex = v => /^#[0-9a-fA-F]{6}$/.test(v);
+const safeUrl = u => (u && u.startsWith(SUPABASE_URL + '/')) ? u : '';
+function applyTheme(el, t) {
+  t = { ...DEF, ...(t || {}) };
+  const c = (k) => isHex(t[k]) ? t[k] : DEF[k];
+  el.style.setProperty('--pbg', c('bg'));
+  el.style.setProperty('--pcard', c('card'));
+  el.style.setProperty('--ptext', c('text'));
+  el.style.setProperty('--paccent', c('accent'));
+  el.style.setProperty('--pff', `'${FONTS.includes(t.font) ? t.font : DEF.font}'`);
+  el.style.setProperty('--pradius', Math.min(40, Math.max(0, +t.radius || 0)) + 'px');
+  el.style.setProperty('--pbh', Math.min(320, Math.max(100, +t.bannerH || 200)) + 'px');
+  el.classList.toggle('sq', t.avatar === 'square');
+  const bg = safeUrl(t.bgImage);
+  el.style.backgroundImage = bg ? `url("${encodeURI(bg)}")` : 'none';
+}
+
+/* ---------- upload ---------- */
+async function upload(file) {
+  if (!/^(image|video)\//.test(file.type)) throw new Error('Envie uma imagem, GIF ou vídeo.');
+  if (file.size > 50 * 1024 * 1024) throw new Error('O arquivo passa de 50 MB.');
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${me.id}/${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from('media').upload(path, file, { contentType: file.type });
+  if (error) throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+/* ---------- login ---------- */
+function authView() {
+  let mode = 'login';
+  const err = h('p', { class: 'msg-err', role: 'alert' });
+  const email = h('input', { type: 'email', autocomplete: 'email', required: '' });
+  const pw = h('input', { type: 'password', autocomplete: 'current-password', minlength: '6', required: '' });
+  const user = h('input', { autocomplete: 'username', placeholder: 'ex: luna_22' });
+  const uWrap = h('div', { style: 'display:none' }, h('label', {}, 'Nome de usuário'), user);
+  const title = h('h2', {}, 'Entrar');
+  const go = h('button', { class: 'btn primary', type: 'submit' }, 'Entrar');
+  const sw = h('button', { class: 'btn ghost', type: 'button', onclick: () => {
+    mode = mode === 'login' ? 'signup' : 'login';
+    const s = mode === 'signup';
+    title.textContent = s ? 'Criar conta' : 'Entrar';
+    go.textContent = s ? 'Criar conta' : 'Entrar';
+    sw.textContent = s ? 'Já tenho conta' : 'Criar conta';
+    uWrap.style.display = s ? 'block' : 'none';
+    pw.autocomplete = s ? 'new-password' : 'current-password';
+    err.textContent = '';
+  } }, 'Criar conta');
+  return h('form', { class: 'box', style: 'max-width:420px;margin:2rem auto', onsubmit: async e => {
+    e.preventDefault(); err.textContent = ''; go.disabled = true;
+    try {
+      if (mode === 'signup') {
+        const u = user.value.trim().toLowerCase();
+        if (!/^[a-z0-9_]{3,20}$/.test(u)) throw new Error('Usuário: 3 a 20 letras minúsculas, números ou _.');
+        const { data, error } = await sb.auth.signUp({ email: email.value, password: pw.value, options: { data: { username: u } } });
+        if (error) throw error;
+        if (!data.session) throw new Error('Conta criada. Confirme seu e-mail e depois entre.');
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email: email.value, password: pw.value });
+        if (error) throw error;
+      }
+      await boot();
+    } catch (x) { err.textContent = x.message; }
+    go.disabled = false;
+  } },
+    title, h('label', {}, 'E-mail'), email, uWrap, h('label', {}, 'Senha'), pw, err,
+    h('div', { class: 'row', style: 'margin-top:1rem' }, go, sw));
+}
+
+/* ---------- perfil ---------- */
+async function profileView(p, { own = false, preview = false } = {}) {
+  const el = h('div', { class: 'profile' });
+  applyTheme(el, p.theme);
+  let c = { followers: 0, following: 0 }, following = false;
+  if (!preview) {
+    c = (await sb.rpc('follow_counts', { pid: p.id })).data?.[0] || c;
+    if (!own) following = !!(await sb.from('follows').select('follower').eq('follower', me.id).eq('following', p.id)).data?.length;
+  }
+  const ban = h('div', { class: 'banner' });
+  const bu = safeUrl(p.banner_url);
+  if (bu) {
+    if (p.banner_type === 'video') {
+      const v = h('video', { src: bu, loop: '', playsinline: '', 'aria-hidden': 'true' });
+      v.muted = true; v.autoplay = true; ban.append(v); v.play?.().catch(() => {});
+    } else ban.append(h('img', { src: bu, alt: '' }));
+  }
+  const au = safeUrl(p.avatar_url);
+  const name = p.display_name || p.username;
+  const avatar = au ? h('img', { class: 'avatar', src: au, alt: `Foto de ${name}` }) : h('div', { class: 'avatar ph', 'aria-hidden': 'true' }, name[0].toUpperCase());
+
+  const actions = h('div', { class: 'row', style: 'margin-top:.8rem' });
+  if (own && !preview) actions.append(h('button', { class: 'btn', onclick: async () => show(await editor()) }, 'Editar perfil'));
+  if (!own && !preview) {
+    const fb = h('button', { class: 'btn primary', onclick: async () => {
+      fb.disabled = true;
+      const r = following
+        ? await sb.from('follows').delete().eq('follower', me.id).eq('following', p.id)
+        : await sb.from('follows').insert({ follower: me.id, following: p.id });
+      if (r.error) alert(r.error.message);
+      show(await profileView(p));
+    } }, following ? 'Seguindo ✓' : 'Seguir');
+    actions.append(fb, h('button', { class: 'btn ghost', onclick: () => chatView(p) }, 'Mensagem'));
+  }
+  const clickable = own && !preview;
+  const stat = (n, label, kind) => h(clickable ? 'button' : 'span', { class: 'stat', onclick: clickable ? () => listPeople(kind, p) : null }, h('b', {}, String(n)), ' ' + label);
+
+  const body = h('div', { class: 'pcard' },
+    h('div', { class: 'status' }, h('span', { class: 'e' }, p.status_emoji || '🙂'), p.status_text),
+    p.location && h('div', {}, '📍 ' + p.location),
+    p.bio && h('p', { class: 'bio' }, p.bio),
+    h('div', { class: 'stats' }, stat(c.followers, 'seguidores', 'followers'), stat(c.following, 'seguindo', 'following')));
+  if (own) {
+    const copy = h('button', { class: 'btn ghost', onclick: async () => { await navigator.clipboard?.writeText(p.invite_code); copy.textContent = 'Copiado!'; } }, 'Copiar');
+    body.append(h('div', { class: 'codebox' }, 'Seu código:', h('code', {}, p.invite_code), copy));
+  }
+  el.append(ban, h('div', { class: 'head' }, avatar, h('h1', {}, name), h('div', {}, '@' + p.username), actions), body);
+  return el;
+}
+
+async function listPeople(kind, p) {
+  const col = kind === 'followers' ? 'following' : 'follower', other = kind === 'followers' ? 'follower' : 'following';
+  const { data } = await sb.from('follows').select(other).eq(col, p.id);
+  const ids = (data || []).map(r => r[other]);
+  const people = ids.length ? (await sb.from('profiles').select('*').in('id', ids)).data || [] : [];
+  const dlg = h('dialog', {}, h('h3', {}, kind === 'followers' ? 'Seguidores' : 'Seguindo'),
+    h('div', { style: 'display:grid;gap:.6rem;margin:1rem 0' }, people.length ? people.map(q => personCard(q, () => dlg.close())) : h('p', {}, 'Ninguém por aqui ainda.')),
+    h('button', { class: 'btn', onclick: () => dlg.close() }, 'Fechar'));
+  dlg.addEventListener('close', () => dlg.remove());
+  document.body.append(dlg); dlg.showModal();
+}
+
+function personCard(p, after) {
+  const name = p.display_name || p.username, au = safeUrl(p.avatar_url);
+  return h('button', { class: 'pc', onclick: async () => { after?.(); show(await profileView(p, { own: p.id === me.id })); } },
+    au ? h('img', { src: au, alt: '' }) : h('span', { class: 'ph' }, name[0].toUpperCase()),
+    h('span', {}, h('b', {}, name), h('br'), '@' + p.username + '  ' + (p.status_emoji || '')));
+}
+
+/* ---------- editor ---------- */
+const EMOJIS = ['😀', '😊', '😎', '🥰', '🤩', '🤔', '😴', '😭', '😡', '🎧', '🍕', '💤'];
+async function editor() {
+  const d = { ...me, theme: { ...DEF, ...(me.theme || {}) } };
+  const prev = h('div');
+  const err = h('p', { class: 'msg-err', role: 'alert' });
+  const refresh = async () => prev.replaceChildren(await profileView(d, { own: true, preview: true }));
+  const field = (label, input) => h('div', {}, h('label', {}, label), input);
+  const text = (label, key, max, area) => {
+    const i = h(area ? 'textarea' : 'input', { maxlength: max, rows: area ? 4 : null });
+    i.value = d[key] || ''; i.oninput = () => { d[key] = i.value; refresh(); };
+    return field(label, i);
+  };
+  const tcolor = (label, key) => { const i = h('input', { type: 'color' }); i.value = d.theme[key]; i.oninput = () => { d.theme[key] = i.value; refresh(); }; return field(label, i); };
+  const trange = (label, key, min, max) => { const i = h('input', { type: 'range', min, max }); i.value = d.theme[key]; i.oninput = () => { d.theme[key] = +i.value; refresh(); }; return field(label, i); };
+  const file = (label, onUrl) => {
+    const i = h('input', { type: 'file', accept: 'image/*,video/*' });
+    i.onchange = async () => {
+      const f = i.files[0]; if (!f) return;
+      err.textContent = 'Enviando…';
+      try { onUrl(await upload(f), f); err.textContent = ''; refresh(); } catch (x) { err.textContent = x.message; }
+    };
+    return field(label, i);
+  };
+  const emojiRow = h('div', { class: 'emojis' });
+  const drawEmojis = () => emojiRow.replaceChildren(...EMOJIS.map(e => h('button', { type: 'button', 'aria-pressed': String(d.status_emoji === e), 'aria-label': 'Status ' + e, onclick: () => { d.status_emoji = e; drawEmojis(); refresh(); } }, e)));
+  drawEmojis();
+  const font = h('select', {}, FONTS.map(f => h('option', { value: f }, f)));
+  font.value = d.theme.font; font.onchange = () => { d.theme.font = font.value; refresh(); };
+  const av = h('select', {}, h('option', { value: 'round' }, 'Redonda'), h('option', { value: 'square' }, 'Quadrada'));
+  av.value = d.theme.avatar; av.onchange = () => { d.theme.avatar = av.value; refresh(); };
+
+  const save = h('button', { class: 'btn primary', onclick: async () => {
+    save.disabled = true;
+    const { error } = await sb.from('profiles').update({
+      display_name: d.display_name, bio: d.bio, location: d.location, status_emoji: d.status_emoji, status_text: d.status_text,
+      avatar_url: d.avatar_url, banner_url: d.banner_url, banner_type: d.banner_type, theme: d.theme }).eq('id', me.id);
+    save.disabled = false;
+    if (error) { err.textContent = error.message; return; }
+    me = { ...me, ...d }; show(await profileView(me, { own: true }));
+  } }, 'Salvar perfil');
+
+  const form = h('div', { class: 'box' },
+    h('h2', {}, 'Editar perfil'),
+    text('Nome', 'display_name', 40), text('Localização', 'location', 60), text('Biografia', 'bio', 500, true),
+    field('Status (emoji)', emojiRow), text('Status (texto)', 'status_text', 60),
+    file('Foto de perfil', u => { d.avatar_url = u; }),
+    file('Banner (imagem, GIF ou vídeo)', (u, f) => { d.banner_url = u; d.banner_type = f.type.startsWith('video/') ? 'video' : f.type === 'image/gif' ? 'gif' : 'image'; }),
+    h('h3', { style: 'margin-top:1.2rem' }, 'Visual da página'),
+    tcolor('Cor de fundo', 'bg'), tcolor('Cor dos cartões', 'card'), tcolor('Cor do texto', 'text'), tcolor('Cor de destaque', 'accent'),
+    file('Imagem de fundo', u => { d.theme.bgImage = u; }),
+    field('Fonte', font), field('Foto', av),
+    trange('Arredondamento', 'radius', 0, 40), trange('Altura do banner', 'bannerH', 100, 320),
+    err, h('div', { class: 'row', style: 'margin-top:1rem' }, save, h('button', { class: 'btn ghost', onclick: async () => show(await profileView(me, { own: true })) }, 'Cancelar')));
+  await refresh();
+  return h('div', { class: 'grid2' }, form, h('div', { class: 'sticky' }, prev));
+}
+
+/* ---------- descobrir (código) ---------- */
+async function discover() {
+  const err = h('p', { class: 'msg-err', role: 'alert' });
+  const code = h('input', { placeholder: 'Código de 8 caracteres', maxlength: '8', style: 'text-transform:uppercase;max-width:260px' });
+  const list = h('div', { class: 'grid3' });
+  const load = async () => {
+    const { data } = await sb.from('profiles').select('*').neq('id', me.id).order('created_at', { ascending: false });
+    list.replaceChildren(...(data || []).map(p => personCard(p)));
+    if (!data?.length) list.append(h('p', {}, 'Você ainda não desbloqueou ninguém. Peça o código de um amigo.'));
+  };
+  const go = async e => {
+    e.preventDefault(); err.textContent = '';
+    const { data, error } = await sb.rpc('unlock_profile', { code: code.value });
+    if (error) { err.textContent = error.message.includes('codigo_invalido') ? 'Código não encontrado.' : error.message; return; }
+    const p = (await sb.from('profiles').select('*').eq('id', data).single()).data;
+    show(await profileView(p, { own: p.id === me.id }));
+  };
+  const node = h('div', {}, h('form', { class: 'box', onsubmit: go }, h('h2', {}, 'Abrir um perfil'), h('label', {}, 'Digite o código de alguém'),
+    h('div', { class: 'row' }, code, h('button', { class: 'btn primary', type: 'submit' }, 'Abrir')), err), h('h3', { style: 'margin-top:1.4rem' }, 'Perfis que você já abriu'), list);
+  load();
+  return node;
+}
+
+/* ---------- chat ---------- */
+async function chatView(target) {
+  tab = 'chat'; drawHeader();
+  const people = (await sb.from('profiles').select('id,username,display_name,avatar_url,status_emoji').neq('id', me.id)).data || [];
+  let cur = target ? (people.find(x => x.id === target.id) || target) : null;
+  const list = h('div', { class: 'clist' });
+  const thread = h('div', { class: 'thread', role: 'log', 'aria-live': 'polite' });
+  const head = h('h3', {}, 'Escolha uma conversa');
+  const err = h('p', { class: 'msg-err', role: 'alert' });
+  const input = h('input', { placeholder: 'Escreva uma mensagem…', maxlength: '2000', 'aria-label': 'Mensagem' });
+  const add = m => { thread.append(h('div', { class: 'bubble' + (m.sender === me.id ? ' me' : '') }, m.body)); thread.scrollTop = thread.scrollHeight; };
+  const drawList = () => list.replaceChildren(...(people.length ? people.map(p => h('button', { class: 'citem' + (cur?.id === p.id ? ' on' : ''), onclick: () => open(p) },
+    (p.status_emoji || '🙂') + ' ' + (p.display_name || p.username), chatState.unread.has(p.id) && h('span', { class: 'dot' }, '•'))) : [h('p', {}, 'Abra o perfil de alguém pelo código para conversar.')]));
+  const open = async p => {
+    cur = p; chatState.cur = p.id; chatState.add = add; chatState.refresh = drawList; chatState.unread.delete(p.id);
+    head.textContent = p.display_name || p.username; thread.replaceChildren(); drawList();
+    const { data } = await sb.from('messages').select('*').or(`and(sender.eq.${me.id},receiver.eq.${p.id}),and(sender.eq.${p.id},receiver.eq.${me.id})`).order('created_at').limit(200);
+    (data || []).forEach(add);
+  };
+  const send = async e => {
+    e.preventDefault(); const body = input.value.trim(); if (!body || !cur) return;
+    err.textContent = ''; input.value = '';
+    const { data, error } = await sb.from('messages').insert({ sender: me.id, receiver: cur.id, body }).select().single();
+    if (error) { err.textContent = 'Não foi possível enviar: ' + error.message; input.value = body; return; }
+    add(data);
+  };
+  show(h('div', { class: 'box chat' }, list, h('div', {}, head, thread, err, h('form', { class: 'row', onsubmit: send }, h('div', { style: 'flex:1;min-width:0' }, input), h('button', { class: 'btn primary', type: 'submit' }, 'Enviar')))));
+  chatState.refresh = drawList; drawList();
+  if (cur) open(cur);
+}
+
+function subscribe() {
+  sb.removeAllChannels();
+  sb.channel('inbox').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver=eq.${me.id}` }, ({ new: m }) => {
+    if (chatState.cur === m.sender && chatState.add) chatState.add(m);
+    else { chatState.unread.add(m.sender); chatState.refresh?.(); }
+  }).subscribe();
+}
+
+/* ---------- navegação e início ---------- */
+const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+  out: '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'
+};
+const ico = n => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+  s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round');
+  s.setAttribute('aria-hidden', 'true'); s.innerHTML = ICONS[n]; return s;
+};
+const root = document.documentElement;
+function setTheme(t) {
+  root.dataset.theme = t;
+  try { localStorage.setItem('tema', t); } catch {}
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'dark' ? '#07080B' : '#FFFFFF';
+}
+async function go(n) {
+  tab = n; drawHeader();
+  if (n === 'perfil') show(await profileView(me, { own: true }));
+  else if (n === 'codigo') show(await discover());
+  else chatView();
+}
+function drawHeader() {
+  const tabs = $('#tabs'), acts = $('#acts'), dark = root.dataset.theme === 'dark';
+  tabs.replaceChildren(); acts.replaceChildren();
+  acts.append(h('button', { class: 'icon-btn', title: dark ? 'Modo claro' : 'Modo escuro', 'aria-label': dark ? 'Ativar modo claro' : 'Ativar modo escuro', onclick: () => { setTheme(dark ? 'light' : 'dark'); drawHeader(); } }, ico(dark ? 'sun' : 'moon')));
+  if (!me) return;
+  [['perfil', 'Perfil', 'user'], ['codigo', 'Código', 'key'], ['chat', 'Chat', 'chat']].forEach(([id, label, icon]) =>
+    tabs.append(h('button', { class: 'tab', 'aria-current': tab === id ? 'page' : null, onclick: () => go(id) }, ico(icon), h('span', {}, label))));
+  acts.append(h('button', { class: 'icon-btn', title: 'Sair', 'aria-label': 'Sair', onclick: async () => { await sb.auth.signOut(); me = null; chatState.unread.clear(); boot(); } }, ico('out')));
+}
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { me = null; drawHeader(); show(authView()); return; }
+  const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).single();
+  if (error) { show(h('p', { class: 'box' }, 'Não foi possível carregar seu perfil: ' + error.message)); return; }
+  me = data; tab = 'perfil'; drawHeader(); subscribe();
+  show(await profileView(me, { own: true }));
+}
+boot();
+</script>
+</body>
+</html>
